@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cash 7 — Salas de Voz ao Vivo</title>
+  <style>
+    :root {
+      --bg: #090c10;
+      --surface: #121722;
+      --surface-2: #192130;
+      --text: #f4f7fb;
+      --muted: #98a2b3;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --danger: #ef4444;
+      --border: #253044;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 88px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(9, 12, 16, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), #38bdf8);
+      color: #04120d;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+    }
+
+    .brand h1 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .brand span {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #04130d;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+
+    main {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      max-width: 720px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .section-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .rooms-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .room-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .room-card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .room-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .room-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .room-meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .stage-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .stage-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .speakers {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 12px;
+    }
+
+    .speaker {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+    }
+
+    .speaker.speaking {
+      border-color: var(--accent);
+    }
+
+    .avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: #232e42;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .speaker-name {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .speaker-role {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .chat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .messages {
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .msg {
+      background: var(--surface-2);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .msg strong {
+      color: var(--accent);
+      margin-right: 6px;
+    }
+
+    .chat-form {
+      display: flex;
+      gap: 8px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent);
+    }
+
+    .controls-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(9, 12, 16, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      z-index: 20;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 30;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      width: 100%;
+      max-width: 400px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">C7</div>
+      <div>
+        <h1>Cash 7</h1>
+        <span id="statusText">Salas de voz ao vivo</span>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="openNewRoomBtn">+ Nova sala</button>
+  </header>
+
+  <main>
+    <section>
+      <div class="section-title">Salas ativas</div>
+      <div class="rooms-grid" id="roomsList"></div>
+    </section>
+
+    <section class="stage-box">
+      <div class="stage-header">
+        <div>
+          <div class="section-title" style="margin-bottom: 4px;">Sala selecionada</div>
+          <h2 id="currentRoomTitle">Estratégia & Execução</h2>
+          <p class="room-meta" id="currentRoomTopic">Bate-papo por voz, ideias e resultados</p>
+        </div>
+        <span class="room-meta" id="listenerCount">18 ouvintes</span>
+      </div>
+
+      <div class="speakers" id="speakersList"></div>
+    </section>
+
+    <section class="chat-box">
+      <div class="section-title" style="margin-bottom: 0;">Chat da sala</div>
+      <div class="messages" id="messagesList"></div>
+      <form class="chat-form" id="chatForm">
+        <input type="text" id="chatInput" placeholder="Escreva uma mensagem..." autocomplete="off" />
+        <button class="btn btn-primary" type="submit">Enviar</button>
+      </form>
+    </section>
+  </main>
+
+  <div class="controls-bar">
+    <button class="btn" id="micBtn">🎤 Ligar mic</button>
+    <button class="btn" id="handBtn">✋ Levantar mão</button>
+    <button class="btn btn-danger" id="leaveBtn">Sair</button>
+  </div>
+
+  <div class="modal-backdrop" id="newRoomModal">
+    <div class="modal">
+      <h3>Criar nova sala</h3>
+      <input type="text" id="newRoomTitleInput" placeholder="Nome da sala (ex: Sala de Mentoria)" />
+      <input type="text" id="newRoomTopicInput" placeholder="Tema ou descrição curta" />
+      <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px;">
+        <button class="btn" id="closeModalBtn" type="button">Cancelar</button>
+        <button class="btn btn-primary" id="createRoomConfirmBtn" type="button">Criar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      currentUser: "Você",
+      micOn: false,
+      handRaised: false,
+      activeRoomId: "r1",
+      rooms: [
+        {
+          id: "r1",
+          title: "Estratégia & Execução",
+          topic: "Bate-papo por voz, ideias e resultados",
+          listeners: 18,
+          speakers: [
+            { name: "Camila", role: "Host", speaking: true },
+            { name: "Rafael", role: "Co-host", speaking: false },
+            { name: "Larissa", role: "Palestrante", speaking: false }
+          ],
+          messages: [
+            { user: "Camila", text: "Bem-vindos ao Cash 7! Levante a mão para participar ao vivo." },
+            { user: "Rafael", text: "Base limpa pronta para testar no navegador e levar para Android." }
+          ]
+        },
+        {
+          id: "r2",
+          title: "Rotina & Consistência",
+          topic: "Como manter o ritmo sem travar no dia a dia",
+          listeners: 11,
+          speakers: [
+            { name: "Lucas", role: "Host", speaking: true },
+            { name: "Beatriz", role: "Palestrante", speaking: false }
+          ],
+          messages: [
+            { user: "Lucas", text: "Qual passo você vai concluir hoje sem adiar?" }
+          ]
+        }
+      ]
+    };
+
+    const roomsListEl = document.getElementById("roomsList");
+    const currentRoomTitleEl = document.getElementById("currentRoomTitle");
+    const currentRoomTopicEl = document.getElementById("currentRoomTopic");
+    const listenerCountEl = document.getElementById("listenerCount");
+    const speakersListEl = document.getElementById("speakersList");
+    const messagesListEl = document.getElementById("messagesList");
+    const chatFormEl = document.getElementById("chatForm");
+    const chatInputEl = document.getElementById("chatInput");
+    const micBtnEl = document.getElementById("micBtn");
+    const handBtnEl = document.getElementById("handBtn");
+    const leaveBtnEl = document.getElementById("leaveBtn");
+    const statusTextEl = document.getElementById("statusText");
+    const newRoomModalEl = document.getElementById("newRoomModal");
+    const openNewRoomBtnEl = document.getElementById("openNewRoomBtn");
+    const closeModalBtnEl = document.getElementById("closeModalBtn");
+    const createRoomConfirmBtnEl = document.getElementById("createRoomConfirmBtn");
+    const newRoomTitleInputEl = document.getElementById("newRoomTitleInput");
+    const newRoomTopicInputEl = document.getElementById("newRoomTopicInput");
+
+    function getActiveRoom() {
+      return state.rooms.find(r => r.id === state.activeRoomId) || state.rooms[0];
+    }
+
+    function render() {
+      const activeRoom = getActiveRoom();
+
+      roomsListEl.innerHTML = "";
+      state.rooms.forEach(room => {
+        const card = document.createElement("div");
+        card.className = "room-card" + (room.id === activeRoom.id ? " active" : "");
+        card.innerHTML = `
+          <div class="room-top">
+            <span>● AO VIVO</span>
+            <span>${room.listeners} ouvintes</span>
+          </div>
+          <div class="room-title">${escapeHtml(room.title)}</div>
+          <div class="room-meta">${escapeHtml(room.topic)}</div>
+        `;
+        card.addEventListener("click", () => {
+          state.activeRoomId = room.id;
+          render();
+        });
+        roomsListEl.appendChild(card);
+      });
+
+      currentRoomTitleEl.textContent = activeRoom.title;
+      currentRoomTopicEl.textContent = activeRoom.topic;
+      listenerCountEl.textContent = `${activeRoom.listeners} ouvintes`;
+
+      speakersListEl.innerHTML = "";
+      activeRoom.speakers.forEach(sp => {
+        const div = document.createElement("div");
+        div.className = "speaker" + (sp.speaking ? " speaking" : "");
+        const initials = sp.name.slice(0, 2).toUpperCase();
+        div.innerHTML = `
+          <div class="avatar">${initials}</div>
+          <div class="speaker-name">${escapeHtml(sp.name)}</div>
+          <div class="speaker-role">${escapeHtml(sp.role)}</div>
+        `;
+        speakersListEl.appendChild(div);
+      });
+
+      messagesListEl.innerHTML = "";
+      activeRoom.messages.forEach(m => {
+        const div = document.createElement("div");
+        div.className = "msg";
+        div.innerHTML = `<strong>${escapeHtml(m.user)}:</strong>${escapeHtml(m.text)}`;
+        messagesListEl.appendChild(div);
+      });
+      messagesListEl.scrollTop = messagesListEl.scrollHeight;
+
+      micBtnEl.textContent = state.micOn ? "🎤 Mic ligado" : "🎤 Ligar mic";
+      micBtnEl.classList.toggle("btn-primary", state.micOn);
+
+      handBtnEl.textContent = state.handRaised ? "✋ Mão levantada" : "✋ Levantar mão";
+      handBtnEl.classList.toggle("btn-primary", state.handRaised);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    chatFormEl.addEventListener("submit", e => {
+      e.preventDefault();
+      const text = chatInputEl.value.trim();
+      if (!text) return;
+      const room = getActiveRoom();
+      room.messages.push({ user: state.currentUser, text });
+      chatInputEl.value = "";
+      render();
+    });
+
+    micBtnEl.addEventListener("click", () => {
+      state.micOn = !state.micOn;
+      statusTextEl.textContent = state.micOn ? "Microfone ativo na sala" : "Salas de voz ao vivo";
+      render();
+    });
+
+    handBtnEl.addEventListener("click", () => {
+      state.handRaised = !state.handRaised;
+      render();
+    });
+
+    leaveBtnEl.addEventListener("click", () => {
+      state.micOn = false;
+      state.handRaised = false;
+      statusTextEl.textContent = "Você saiu da sala atual";
+      render();
+    });
+
+    openNewRoomBtnEl.addEventListener("click", () => {
+      newRoomModalEl.classList.add("open");
+      newRoomTitleInputEl.focus();
+    });
+
+    closeModalBtnEl.addEventListener("click", () => {
+      newRoomModalEl.classList.remove("open");
+    });
+
+    createRoomConfirmBtnEl.addEventListener("click", () => {
+      const title = newRoomTitleInputEl.value.trim();
+      const topic = newRoomTopicInputEl.value.trim() || "Conversa aberta ao vivo";
+      if (!title) return;
+
+      const newRoom = {
+        id: "r_" + Date.now(),
+        title,
+        topic,
+        listeners: 1,
+        speakers: [{ name: state.currentUser, role: "Host", speaking: true }],
+        messages: [{ user: state.currentUser, text: `Sala "${title}" criada!` }]
+      };
+
+      state.rooms.unshift(newRoom);
+      state.activeRoomId = newRoom.id;
+      newRoomTitleInputEl.value = "";
+      newRoomTopicInputEl.value = "";
+      newRoomModalEl.classList.remove("open");
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
